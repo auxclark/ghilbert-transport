@@ -13,6 +13,7 @@ const bookingSchema = new mongoose.Schema(
     deliveryAddress: { type: String, required: true },
     preferredDate: { type: Date, required: true },
     notes: { type: String, default: '' },
+    client: { type: mongoose.Schema.Types.ObjectId, ref: 'Client', default: null },
     status: {
       type: String,
       enum: ['pending', 'confirmed', 'out_for_delivery', 'delivered', 'cancelled'],

@@ -84,4 +84,37 @@ router.get('/summary', requireAdmin, async (req, res) => {
   }
 });
 
+router.get('/revenue', requireAdmin, async (req, res) => {
+  try {
+    const bookings = await Booking.find({ status: { $ne: 'cancelled' } });
+    const monthly = {};
+    const yearly = {};
+
+    for (const b of bookings) {
+      const d = new Date(b.createdAt);
+      const y = d.getFullYear();
+      const m = `${y}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      const lineRevenue = (b.priceAtBooking || 0) * b.quantity;
+      const lineCost = (b.costAtBooking || 0) * b.quantity;
+
+      if (!monthly[m]) monthly[m] = { period: m, revenue: 0, cost: 0, orders: 0 };
+      monthly[m].revenue += lineRevenue;
+      monthly[m].cost += lineCost;
+      monthly[m].orders += 1;
+
+      if (!yearly[y]) yearly[y] = { period: String(y), revenue: 0, cost: 0, orders: 0 };
+      yearly[y].revenue += lineRevenue;
+      yearly[y].cost += lineCost;
+      yearly[y].orders += 1;
+    }
+
+    res.json({
+      monthly: Object.values(monthly).sort((a, b) => a.period.localeCompare(b.period)),
+      yearly: Object.values(yearly).sort((a, b) => a.period.localeCompare(b.period)),
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Could not load revenue.', details: err.message });
+  }
+});
+
 module.exports = router;

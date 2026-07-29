@@ -8,6 +8,7 @@ const roosterRoutes = require('./routes/roosters');
 const bookingRoutes = require('./routes/bookings');
 const adminRoutes = require('./routes/admin');
 const uploadRoutes = require('./routes/upload');
+const clientRoutes = require('./routes/clients');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -25,6 +26,7 @@ app.use('/api/roosters', roosterRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/upload', uploadRoutes);
+app.use('/api/clients', clientRoutes); 
 
 // Serve the built frontend in production so the whole app can run from one process.
 const frontendDist = path.join(__dirname, '..', 'frontend', 'dist');

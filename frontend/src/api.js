@@ -64,6 +64,9 @@ export const api = {
   getSummary: (passcode) =>
     fetch(`${BASE}/admin/summary`, { headers: { 'x-admin-passcode': passcode } }).then(handle),
 
+  getRevenue: (passcode) =>
+    fetch(`${BASE}/admin/revenue`, { headers: { 'x-admin-passcode': passcode } }).then(handle),
+
   uploadImage: (passcode, file) => {
     const formData = new FormData();
     formData.append('image', file);
@@ -79,5 +82,33 @@ export const api = {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json', 'x-admin-passcode': passcode },
       body: JSON.stringify({ status }),
+    }).then(handle),
+
+  getClients: (passcode, q = '') =>
+    fetch(`${BASE}/clients${q ? `?q=${encodeURIComponent(q)}` : ''}`, {
+      headers: { 'x-admin-passcode': passcode },
+    }).then(handle),
+
+  getClient: (passcode, id) =>
+    fetch(`${BASE}/clients/${id}`, { headers: { 'x-admin-passcode': passcode } }).then(handle),
+
+  createClient: (passcode, payload) =>
+    fetch(`${BASE}/clients`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-passcode': passcode },
+      body: JSON.stringify(payload),
+    }).then(handle),
+
+  updateClient: (passcode, id, payload) =>
+    fetch(`${BASE}/clients/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'x-admin-passcode': passcode },
+      body: JSON.stringify(payload),
+    }).then(handle),
+
+  deleteClient: (passcode, id) =>
+    fetch(`${BASE}/clients/${id}`, {
+      method: 'DELETE',
+      headers: { 'x-admin-passcode': passcode },
     }).then(handle),
 };

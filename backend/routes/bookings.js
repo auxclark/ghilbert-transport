@@ -1,15 +1,25 @@
 const express = require('express');
 const Booking = require('../models/Booking');
 const Rooster = require('../models/Rooster');
+const Client = require('../models/Client');
 const { requireAdmin } = require('../middleware/auth');
 
 const router = express.Router();
 
-
 router.post('/', async (req, res) => {
   try {
-    const { roosterId, quantity, customerName, email, phone, deliveryAddress, preferredDate, notes } =
+    let { roosterId, quantity, customerName, email, phone, deliveryAddress, preferredDate, notes, clientId } =
       req.body;
+
+    if (clientId) {
+      const client = await Client.findById(clientId);
+      if (client) {
+        customerName = customerName || client.name;
+        email = email || client.email;
+        phone = phone || client.phone;
+        deliveryAddress = deliveryAddress || client.address;
+      }
+    }
 
     const rooster = await Rooster.findById(roosterId);
     if (!rooster) return res.status(404).json({ error: 'Selected rooster was not found.' });
@@ -29,6 +39,7 @@ router.post('/', async (req, res) => {
       deliveryAddress,
       preferredDate,
       notes,
+      client: clientId || undefined,
     });
 
     rooster.stock -= quantity;
@@ -41,7 +52,6 @@ router.post('/', async (req, res) => {
   }
 });
 
-
 router.get('/lookup', async (req, res) => {
   try {
     const { email } = req.query;
@@ -53,7 +63,6 @@ router.get('/lookup', async (req, res) => {
   }
 });
 
-
 router.get('/', requireAdmin, async (req, res) => {
   try {
     const bookings = await Booking.find().populate('rooster').sort({ createdAt: -1 });
@@ -62,7 +71,6 @@ router.get('/', requireAdmin, async (req, res) => {
     res.status(500).json({ error: 'Could not load bookings.', details: err.message });
   }
 });
-
 
 router.patch('/:id', requireAdmin, async (req, res) => {
   try {
